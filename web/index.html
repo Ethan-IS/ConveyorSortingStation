@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conveyor sorting</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="console">
+    <header class="masthead panel">
+      <div class="identity">
+        <h1>Conveyor sorting</h1>
+        <p id="runtime">Local simulator · simulated AI responses</p>
+      </div>
+      <div id="run-status" class="status" role="status" data-phase="idle">Ready</div>
+    </header>
+
+    <section class="controls panel" aria-label="Run controls">
+      <h2>Box 02 AI latency</h2>
+      <div class="presets" role="group" aria-label="AI timing preset">
+        <button type="button" data-offset="-1400" aria-pressed="false">On time</button>
+        <button type="button" data-offset="1100" aria-pressed="true">Delayed</button>
+      </div>
+      <div class="adjustment">
+        <label for="latency">Relative to deadline</label>
+        <output for="latency" id="latency-value">+1.10 s</output>
+        <input id="latency" type="range" min="-1600" max="2200" step="100" value="1100">
+      </div>
+      <button class="run" type="button" id="run">Run</button>
+    </section>
+
+    <div class="operations">
+      <section class="panel conveyor" aria-labelledby="conveyor-title">
+        <div class="panel-title">
+          <h2 id="conveyor-title">Conveyor</h2>
+          <p>Gate window <span id="gate-window">4.10 s</span></p>
+        </div>
+        <div class="diagram">
+          <canvas id="belt" role="img" aria-label="Three parcels approach a sort gate leading to Sort A, Sort B and Manual review. See Box results for routing details."></canvas>
+        </div>
+        <dl class="summary">
+          <div><dd id="auto-count">0</dd><dt>Automatically sorted</dt></div>
+          <div><dd id="manual-count">0</dd><dt>Manual review</dt></div>
+          <div><dd id="late-count">0</dd><dt>Late response ignored</dt></div>
+        </dl>
+      </section>
+
+      <section class="panel log" aria-labelledby="log-title">
+        <div class="panel-title"><h2 id="log-title">Event log</h2></div>
+        <ol id="events" aria-live="polite"></ol>
+        <p id="empty-log">Routing decisions appear during a run.</p>
+      </section>
+    </div>
+
+    <section class="panel results" aria-labelledby="results-title">
+      <div class="panel-title"><h2 id="results-title">Box results</h2></div>
+      <table>
+        <thead>
+          <tr><th scope="col">Box</th><th scope="col">AI arrival</th><th scope="col">Gate deadline</th><th scope="col">Route</th></tr>
+        </thead>
+        <tbody>
+          <tr data-box="1"><th scope="row">01</th><td data-result>—</td><td data-gate>4.10 s</td><td data-route>—</td></tr>
+          <tr data-box="2"><th scope="row">02</th><td data-result>—</td><td data-gate>5.60 s</td><td data-route>—</td></tr>
+          <tr data-box="3"><th scope="row">03</th><td data-result>—</td><td data-gate>7.10 s</td><td data-route>—</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

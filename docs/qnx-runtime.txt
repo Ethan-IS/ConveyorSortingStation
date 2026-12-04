@@ -1,0 +1,18 @@
+QNX 8.0.0
+
+{"type":"ready","runtime":"qnx"}
+{"type":"ack","ticket":1,"outcome":"registered"}
+{"type":"ack","ticket":2,"outcome":"accepted"}
+{"type":"ack","ticket":3,"outcome":"registered"}
+{"type":"decision","id":101,"route":"b","reason":"matched","elapsedMs":506}
+{"type":"decision","id":102,"route":"manual","reason":"no_result","elapsedMs":505}
+{"type":"ack","ticket":4,"outcome":"late"}
+{"type":"ack","ticket":5,"outcome":"registered"}
+{"type":"ack","ticket":6,"outcome":"accepted"}
+{"type":"decision","id":103,"route":"a","reason":"matched","elapsedMs":1}
+{"type":"ack","ticket":7,"outcome":"committed"}
+{"type":"ack","ticket":8,"outcome":"missing"}
+
+PASS  101 sorted to B on time.
+PASS  102 stayed in manual review after a late prediction.
+PASS  103 sorted to A once despite a duplicate gate signal.

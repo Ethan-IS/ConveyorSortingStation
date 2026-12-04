@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>분류 스테이션</title>
+  <link rel="stylesheet" href="/station.css">
+  <script type="module" src="/station.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#operate"><span class="brand-mark" aria-hidden="true"></span>분류 스테이션</a>
+      <nav aria-label="운영 메뉴">
+        <button type="button" data-view="operate" aria-current="page">분류</button>
+        <button type="button" data-view="review">수동 검사 <span id="review-badge" hidden>0</span></button>
+        <button type="button" data-view="history">이력</button>
+        <button type="button" data-view="settings">설정</button>
+      </nav>
+      <p id="connection" data-online="false" role="status">제어기 연결 중</p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section id="operate" data-pane>
+      <div class="section-heading">
+        <div><h1>라인 운영</h1><p id="operating-rule">분류 규칙 불러오는 중</p></div>
+        <button type="button" class="button quiet" data-view="settings">분류 규칙</button>
+      </div>
+      <dl class="totals">
+        <div><dt>처리 중</dt><dd id="stat-active">—</dd></div>
+        <div><dt>Sort A</dt><dd id="stat-a">—</dd></div>
+        <div><dt>Sort B</dt><dd id="stat-b">—</dd></div>
+        <div class="needs-review"><dt>검사 대기</dt><dd id="stat-review">—</dd></div>
+      </dl>
+
+      <div class="operation-grid">
+        <section class="panel capture" aria-labelledby="scan-title">
+          <div class="panel-head"><h2 id="scan-title">상자 등록</h2></div>
+          <form id="scan-form">
+            <div class="camera-frame">
+              <div id="camera-placeholder">
+                <span class="focus-mark" aria-hidden="true"><span></span></span>
+                <strong>라벨이 보이는 사진을 입력하세요</strong>
+                <small id="example-labels">바코드 또는 인쇄된 분류 코드</small>
+              </div>
+              <img id="photo-preview" alt="등록할 상자의 라벨 사진" hidden>
+              <video id="camera" autoplay muted playsinline hidden aria-label="상자 라벨 촬영 화면"></video>
+            </div>
+            <div class="camera-controls">
+              <label class="button quiet file-button">사진 선택<input id="photo" type="file" accept="image/jpeg,image/png"></label>
+              <button class="button quiet" type="button" id="open-camera">카메라 켜기</button>
+              <button class="button quiet" type="button" id="take-photo" hidden>사진 촬영</button>
+            </div>
+            <p id="photo-state" class="hint" role="status">JPEG 또는 PNG</p>
+            <label class="field">상자 ID <input id="parcel-id" type="text" maxlength="64" placeholder="비워 두면 자동 발급" autocomplete="off"></label>
+            <label class="field">분류 시점
+              <select id="gate-mode">
+                <option value="timer">설정한 시간이 지나면 분류</option>
+                <option value="sensor">게이트 도착 신호로 분류</option>
+              </select>
+            </label>
+            <button id="register" class="button primary wide" type="submit" disabled>사진 인식 및 등록</button>
+            <p id="scan-message" class="form-message" role="status" hidden></p>
+          </form>
+        </section>
+
+        <div class="line-panels">
+          <section class="panel" aria-labelledby="active-title">
+            <div class="panel-head"><h2 id="active-title">처리 중인 상자</h2><span class="panel-count" id="active-count">0</span></div>
+            <div class="table-scroll" id="active-list"></div>
+          </section>
+          <section class="panel" aria-labelledby="recent-title">
+            <div class="panel-head">
+              <h2 id="recent-title">최근 분류</h2>
+              <button type="button" class="text-button" data-view="history">전체 이력</button>
+            </div>
+            <div class="table-scroll" id="recent-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="review" data-pane hidden>
+      <div class="section-heading"><div><h1>수동 검사</h1><p>사진과 분류 사유를 확인하고 최종 처리 결과를 기록하세요.</p></div></div>
+      <section class="panel records" aria-label="수동 검사 대기열">
+        <form class="panel-head search" id="review-search">
+          <label for="review-query">상자 ID</label>
+          <input id="review-query" type="search" maxlength="64" placeholder="대기 중인 상자 검색">
+          <button class="button quiet" type="submit">검색</button>
+        </form>
+        <div class="table-scroll" id="review-list"></div>
+        <div class="pager">
+          <button type="button" class="button quiet" id="review-more" hidden>더 보기</button>
+          <button type="button" class="button quiet" id="review-reload" hidden>목록 갱신</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="history" data-pane hidden>
+      <div class="section-heading"><div><h1>분류 이력</h1><p>게이트 판정과 작업자가 기록한 검사 결과를 확인하세요.</p></div>
+        <a class="button quiet" href="/api/history.csv">CSV 내보내기</a>
+      </div>
+      <section class="panel records" aria-label="분류 이력 목록">
+        <form class="panel-head search" id="history-search">
+          <label for="history-query">상자 ID</label>
+          <input id="history-query" type="search" maxlength="64" placeholder="상자 ID로 검색">
+          <button class="button quiet" type="submit">검색</button>
+        </form>
+        <div class="table-scroll" id="history-list"></div>
+        <div class="pager">
+          <button type="button" class="button quiet" id="history-more" hidden>더 보기</button>
+          <button type="button" class="button quiet" id="history-reload" hidden>목록 갱신</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="settings" data-pane hidden>
+      <div class="section-heading"><div><h1>분류 규칙</h1><p>저장한 규칙은 이후 등록하는 상자부터 적용됩니다.</p></div></div>
+      <form id="settings-form" class="panel rules" aria-label="분류 설정">
+        <div class="panel-head"><h2>판정 기준</h2></div>
+        <div class="rule-body">
+          <div class="rule-grid">
+            <label class="field">판정 마감 시간 (초)<input id="rule-gate" type="number" step="0.001" min="0.25" max="60" required></label>
+            <label class="field">최소 인식 신뢰도 (%)<input id="rule-confidence" type="number" step="0.01" min="0" max="100" required></label>
+          </div>
+          <label class="field">설비 실행 확인 제한 시간 (초)
+            <input id="rule-confirm" type="number" step="0.001" min="0.25" max="60" required>
+          </label>
+          <label class="field">기본 분류 시점
+            <select id="rule-mode"><option value="timer">설정한 시간이 지나면 분류</option><option value="sensor">게이트 도착 신호로 분류</option></select>
+          </label>
+          <div class="rule-grid">
+            <label class="field">Sort A 라벨 <textarea id="rule-a" rows="4" required spellcheck="false"></textarea></label>
+            <label class="field">Sort B 라벨 <textarea id="rule-b" rows="4" required spellcheck="false"></textarea></label>
+          </div>
+          <p class="hint">라벨이나 바코드 값을 줄마다 하나씩 입력하세요.</p>
+          <button class="button primary" id="save-settings" type="submit">규칙 저장</button>
+          <p id="rule-message" class="form-message" role="status" hidden></p>
+        </div>
+      </form>
+    </section>
+    <p id="system-message" class="system-message" role="status" hidden></p>
+  </main>
+
+  <dialog id="parcel-dialog" aria-labelledby="detail-title">
+    <div class="panel-head">
+      <div><h2 id="detail-title">상자 정보</h2><p id="detail-status" class="hint"></p></div>
+      <button class="button quiet" type="button" id="close-detail">닫기</button>
+    </div>
+    <div class="dialog-body">
+      <div id="detail-evidence">
+        <img id="detail-image" alt="상자 라벨 사진" hidden>
+        <dl id="detail-fields"></dl>
+      </div>
+      <section aria-labelledby="audit-title"><h3 id="audit-title">처리 기록</h3><ol id="detail-events"></ol></section>
+      <section id="actuation-actions" class="review-form" aria-labelledby="actuation-title" hidden>
+        <h3 id="actuation-title">설비 실행 확인</h3>
+        <label class="field">실제 이동 경로
+          <select id="observed-route">
+            <option value="a">Sort A</option>
+            <option value="b">Sort B</option>
+            <option value="manual">수동 검사</option>
+          </select>
+        </label>
+        <div class="camera-controls">
+          <button class="button primary" type="button" data-actuation="applied">이동 확인</button>
+          <button class="button quiet" type="button" data-actuation="failed">실행 실패 기록</button>
+        </div>
+      </section>
+      <form id="resolve-form" class="review-form" hidden>
+        <h3>검사 완료</h3>
+        <label class="field">최종 처리
+          <select id="resolution" required>
+            <option value="" selected disabled>처리 결과 선택</option>
+            <option value="a">Sort A로 이동</option>
+            <option value="b">Sort B로 이동</option>
+            <option value="hold">보류</option>
+          </select>
+        </label>
+        <label class="field">검사 메모 <textarea id="review-note" maxlength="500" rows="2"></textarea></label>
+        <button type="submit" class="button primary">검사 결과 저장</button>
+      </form>
+      <p id="detail-message" class="form-message" role="status" hidden></p>
+    </div>
+  </dialog>
+</body>
+</html>
